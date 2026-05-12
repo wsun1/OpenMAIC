@@ -18,9 +18,8 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'OpenMAIC',
-  description:
-    'The open-source AI interactive classroom. Upload a PDF to instantly generate an immersive, multi-agent learning experience.',
+  title: '小薇课堂',
+  description: '面向家庭教育和家教带学场景的 AI 互动课堂。',
 };
 
 export default function RootLayout({

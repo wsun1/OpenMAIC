@@ -7,6 +7,7 @@ import {
   persistClassroom,
   readClassroom,
 } from '@/lib/server/classroom-storage';
+import { upgradeStarterClassroom } from '@/lib/saas/starter-classroom';
 import { createLogger } from '@/lib/logger';
 
 const log = createLogger('Classroom API');
@@ -69,7 +70,7 @@ export async function GET(request: NextRequest) {
       return apiError(API_ERROR_CODES.INVALID_REQUEST, 404, 'Classroom not found');
     }
 
-    return apiSuccess({ classroom });
+    return apiSuccess({ classroom: upgradeStarterClassroom(classroom) });
   } catch (error) {
     log.error(
       `Classroom retrieval failed [id=${request.nextUrl.searchParams.get('id') ?? 'unknown'}]:`,

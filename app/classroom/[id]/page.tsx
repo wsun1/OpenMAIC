@@ -36,35 +36,33 @@ export default function ClassroomDetailPage() {
     try {
       await loadFromStorage(classroomId);
 
-      // If IndexedDB had no data, try server-side storage (API-generated classrooms)
-      if (!useStageStore.getState().stage) {
-        log.info('No IndexedDB data, trying server-side storage for:', classroomId);
-        try {
-          const res = await fetch(`/api/classroom?id=${encodeURIComponent(classroomId)}`);
-          if (res.ok) {
-            const json = await res.json();
-            if (json.success && json.classroom) {
-              const { stage, scenes } = json.classroom;
-              useStageStore.getState().setStage(stage);
-              useStageStore.setState({
-                scenes,
-                currentSceneId: scenes[0]?.id ?? null,
-              });
-              log.info('Loaded from server-side storage:', classroomId);
+      // API-generated SaaS classrooms live in server storage. Always try that source so
+      // upgraded server data wins over stale IndexedDB/client state.
+      try {
+        const res = await fetch(`/api/classroom?id=${encodeURIComponent(classroomId)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.classroom) {
+            const { stage, scenes } = json.classroom;
+            useStageStore.getState().setStage(stage);
+            useStageStore.setState({
+              scenes,
+              currentSceneId: scenes[0]?.id ?? null,
+            });
+            log.info('Loaded from server-side storage:', classroomId);
 
-              // Hydrate server-generated agents into IndexedDB + registry.
-              // Don't set selectedAgentIds here — the general agent
-              // restoration logic below (Path 2) handles it uniformly.
-              if (stage.generatedAgentConfigs?.length) {
-                const { saveGeneratedAgents } = await import('@/lib/orchestration/registry/store');
-                await saveGeneratedAgents(stage.id, stage.generatedAgentConfigs);
-                log.info('Hydrated server-generated agents for stage:', stage.id);
-              }
+            // Hydrate server-generated agents into IndexedDB + registry.
+            // Don't set selectedAgentIds here — the general agent
+            // restoration logic below (Path 2) handles it uniformly.
+            if (stage.generatedAgentConfigs?.length) {
+              const { saveGeneratedAgents } = await import('@/lib/orchestration/registry/store');
+              await saveGeneratedAgents(stage.id, stage.generatedAgentConfigs);
+              log.info('Hydrated server-generated agents for stage:', stage.id);
             }
           }
-        } catch (fetchErr) {
-          log.warn('Server-side storage fetch failed:', fetchErr);
         }
+      } catch (fetchErr) {
+        log.warn('Server-side storage fetch failed:', fetchErr);
       }
 
       // Restore completed media generation tasks from IndexedDB

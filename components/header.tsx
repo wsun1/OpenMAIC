@@ -79,10 +79,11 @@ export function Header({ currentSceneTitle }: HeaderProps) {
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             onClick={() => router.push('/')}
-            className="shrink-0 p-2 rounded-lg text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-            title={t('generation.backToHome')}
+            className="shrink-0 h-9 px-3 rounded-lg border border-gray-200/80 bg-white/70 text-gray-600 dark:border-gray-700 dark:bg-gray-800/70 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors inline-flex items-center gap-2 text-sm font-medium"
+            title="返回小薇课堂工作台"
           >
             <ArrowLeft className="w-5 h-5" />
+            <span>工作台</span>
           </button>
           <div className="flex flex-col min-w-0">
             <span className="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-0.5">
