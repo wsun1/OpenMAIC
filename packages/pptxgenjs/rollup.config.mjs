@@ -1,7 +1,7 @@
 import pkg from "./package.json" with { type: "json" };
 import resolve from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
-import typescript from "rollup-plugin-typescript2";
+import typescript from "@rollup/plugin-typescript";
 
 const nodeBuiltinsRE = /^node:.*/; /* Regex that matches all Node built-in specifiers */
 
@@ -23,8 +23,16 @@ export default {
 		...Object.keys(pkg.peerDependencies || {}),
 	],
 	plugins: [
+		typescript({
+			tsconfig: "./tsconfig.json",
+			compilerOptions: {
+				declaration: false,
+				declarationDir: undefined,
+				outDir: undefined,
+				sourceMap: false,
+			},
+		}),
 		resolve({ preferBuiltins: true }),
 		commonjs(),
-		typescript({ typescript: require("typescript") }),
 	]
 };
